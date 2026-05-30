@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CA Study" />
+  <meta name="description" content="CA Intermediate ICAI New Scheme Study Tracker with Focus Timer" />
+  <meta name="theme-color" content="#1a0a2e" />
+  <title>CA Inter Study Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- PWA Icons — Android, iOS, favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="icons/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+
+  <!-- iOS PWA meta tags (required for home screen icon on iPhone/iPad) -->
+
+  <!-- Android / Chrome PWA -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="CA Study" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">CA<em>Study</em></span>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="shareBtn" title="Share Data">⬆</button>
+        <button class="icon-btn" id="exportBtn" title="Export Data">⤓</button>
+      </div>
+    </header>
+
+    <!-- Nav Tabs -->
+    <nav class="tab-nav">
+      <button class="tab active" data-tab="timer">⏱ Timer</button>
+      <button class="tab" data-tab="logs">📋 Logs</button>
+      <button class="tab" data-tab="analytics">📊 Stats</button>
+      <button class="tab" data-tab="subjects">📚 Subjects</button>
+      <button class="tab" data-tab="resources">📖 Resources</button>
+    </nav>
+
+    <!-- ===== TIMER TAB ===== -->
+    <section id="tab-timer" class="tab-panel active">
+      <div class="timer-card">
+        <div class="session-meta">
+          <div class="selector-group">
+            <label>Subject</label>
+            <select id="subjectSelect">
+              <option value="">— Choose Subject —</option>
+            </select>
+          </div>
+          <div class="selector-group">
+            <label>Paper</label>
+            <select id="paperSelect" disabled>
+              <option value="">— Choose Paper —</option>
+            </select>
+          </div>
+          <div class="selector-group">
+            <label>Chapter / Topic</label>
+            <select id="topicSelect" disabled>
+              <option value="">— Choose Chapter —</option>
+            </select>
+          </div>
+          <div class="selector-group">
+            <label>Mode</label>
+            <div class="mode-pills">
+              <button class="mode-pill active" data-mode="stopwatch">Stopwatch</button>
+              <button class="mode-pill" data-mode="timer">Countdown</button>
+              <button class="mode-pill" data-mode="pomodoro">Pomodoro</button>
+            </div>
+          </div>
+          <div class="selector-group" id="timerInputGroup" style="display:none;">
+            <label>Set Duration</label>
+            <div class="time-input-row">
+              <input type="number" id="timerHours" min="0" max="23" placeholder="HH" value="0" />
+              <span>:</span>
+              <input type="number" id="timerMinutes" min="0" max="59" placeholder="MM" value="25" />
+            </div>
+          </div>
+          <div id="pomodoroSettings" style="display:none;" class="pomodoro-cfg">
+            <div class="pomo-row">
+              <span>Focus</span>
+              <input type="number" id="pomoFocus" value="25" min="1" max="120" /> min
+            </div>
+            <div class="pomo-row">
+              <span>Short Break</span>
+              <input type="number" id="pomoShort" value="5" min="1" max="30" /> min
+            </div>
+            <div class="pomo-row">
+              <span>Long Break</span>
+              <input type="number" id="pomoLong" value="15" min="1" max="60" /> min
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-display-wrap">
+          <div class="timer-ring-outer">
+            <svg class="ring-svg" viewBox="0 0 220 220">
+              <circle class="ring-track" cx="110" cy="110" r="100" />
+              <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="100" />
+            </svg>
+            <div class="timer-display">
+              <div class="timer-digits" id="timerDigits">00:00:00</div>
+              <div class="timer-label" id="timerLabel">Ready to study</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pomodoroCount" style="display:none;" class="pomo-count">
+          <span id="pomoCircles"></span>
+          <span class="pomo-phase" id="pomoPhase">Focus Session</span>
+        </div>
+
+        <div class="timer-controls">
+          <button class="ctrl-btn secondary" id="resetBtn">↺ Reset</button>
+          <button class="ctrl-btn primary" id="startBtn">▶ Start</button>
+          <button class="ctrl-btn danger" id="saveBtn" disabled>✓ Save Log</button>
+        </div>
+
+        <div class="note-wrap">
+          <textarea id="sessionNote" placeholder="Add a note about this session (optional)…" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="quick-stats" id="quickStats"></div>
+
+      <!-- Manual Log Entry -->
+      <div class="manual-log-card">
+        <div class="manual-log-header" onclick="toggleManualLog()">
+          <span>✏️ Manual Log Entry</span>
+          <span class="manual-toggle-icon" id="manualToggleIcon">▼</span>
+        </div>
+        <div id="manualLogForm" class="manual-log-form" style="display:none;">
+          <div class="selector-group">
+            <label>Subject</label>
+            <select id="manualSubject">
+              <option value="">— Choose Subject —</option>
+            </select>
+          </div>
+          <div class="selector-group">
+            <label>Chapter / Topic</label>
+            <select id="manualTopic" disabled>
+              <option value="">— Choose Chapter —</option>
+            </select>
+          </div>
+          <div class="selector-group">
+            <label>Date</label>
+            <input type="date" id="manualDate" />
+          </div>
+          <div class="selector-group">
+            <label>Duration</label>
+            <div class="time-input-row">
+              <input type="number" id="manualHours" min="0" max="23" placeholder="HH" value="0" />
+              <span>h</span>
+              <input type="number" id="manualMinutes" min="0" max="59" placeholder="MM" value="30" />
+              <span>m</span>
+            </div>
+          </div>
+          <div class="selector-group">
+            <label>Note (optional)</label>
+            <textarea id="manualNote" placeholder="What did you study?" rows="2"></textarea>
+          </div>
+          <button class="ctrl-btn primary" id="saveManualBtn" style="width:100%;margin-top:8px;">📌 Add Manual Log</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== LOGS TAB ===== -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="filter-bar">
+        <input type="date" id="filterDate" />
+        <select id="filterSubject">
+          <option value="">All Subjects</option>
+        </select>
+        <button class="small-btn" id="clearFilter">✕ Clear</button>
+      </div>
+      <div id="logsList" class="logs-list"></div>
+    </section>
+
+    <!-- ===== ANALYTICS TAB ===== -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="period-toggle">
+        <button class="period-btn active" data-period="day">Today</button>
+        <button class="period-btn" data-period="week">This Week</button>
+        <button class="period-btn" data-period="month">This Month</button>
+        <button class="period-btn" data-period="all">All Time</button>
+      </div>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <!-- Enhanced Stats -->
+      <div class="enhanced-stats-section" id="enhancedStats"></div>
+
+      <div class="chart-card">
+        <div class="chart-title">Hours by Subject</div>
+        <div id="subjectChart" class="bar-chart"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Daily Study Trend</div>
+        <div id="trendChart" class="trend-chart"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Avg Hours by Day of Week</div>
+        <div id="dowChart" class="bar-chart small-bar"></div>
+      </div>
+
+      <!-- Chapter Weightage Stats -->
+      <div class="chart-card" id="weightageStatsCard" style="display:none;">
+        <div class="chart-title">Chapter Weightage vs Study Time</div>
+        <div id="weightageChart" class="bar-chart"></div>
+      </div>
+    </section>
+
+    <!-- ===== SUBJECTS TAB ===== -->
+    <section id="tab-subjects" class="tab-panel">
+      <div class="subjects-header">
+        <h2>CA Inter Subjects</h2>
+        <p>ICAI New Scheme — Both Groups</p>
+      </div>
+      <div id="subjectsList" class="subjects-list"></div>
+    </section>
+
+    <!-- ===== RESOURCES TAB ===== -->
+    <section id="tab-resources" class="tab-panel">
+      <div class="resources-header">
+        <h2>📖 Study Resources</h2>
+        <p>Chapter Weightage, PYQs & Notes — works offline</p>
+      </div>
+
+      <!-- Subject Selector for Resources -->
+      <div class="resource-subject-bar">
+        <select id="resourceSubjectSelect">
+          <option value="">— Select Subject —</option>
+        </select>
+      </div>
+
+      <!-- Resource Sub-tabs -->
+      <div class="resource-tabs" id="resourceTabs" style="display:none;">
+        <button class="res-tab active" data-res="weightage">⚖️ Weightage</button>
+        <button class="res-tab" data-res="pyq">📝 PYQs</button>
+        <button class="res-tab" data-res="notes">🗒️ Notes</button>
+      </div>
+
+      <!-- Weightage Panel -->
+      <div id="res-weightage" class="res-panel active">
+        <div class="res-placeholder">
+          <div class="res-icon">⚖️</div>
+          <div>Select a subject to view chapter weightage</div>
+        </div>
+      </div>
+
+      <!-- PYQ Panel -->
+      <div id="res-pyq" class="res-panel" style="display:none;">
+        <div class="res-placeholder">
+          <div class="res-icon">📝</div>
+          <div>Select a subject to view Past Year Questions</div>
+        </div>
+      </div>
+
+      <!-- Notes Panel -->
+      <div id="res-notes" class="res-panel" style="display:none;">
+        <div class="res-placeholder">
+          <div class="res-icon">🗒️</div>
+          <div>Select a subject to view your notes</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-title">Share Study Data</div>
+      <div class="modal-desc">Choose how to share your study progress</div>
+      <div class="share-options">
+        <button class="share-opt" id="shareText">📋 Copy Summary Text</button>
+        <button class="share-opt" id="shareJSON">💾 Export Full Data (JSON)</button>
+        <button class="share-opt" id="shareWebShare">📤 Share via Device</button>
+        <button class="share-opt" id="importData">📥 Import Data</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none;" />
+      <button class="modal-close" id="closeShare">Close</button>
+    </div>
+  </div>
+
+  <!-- PYQ Add Modal -->
+  <div id="pyqModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-title">Add Past Year Question</div>
+      <div class="modal-form">
+        <div class="form-group">
+          <label>Chapter</label>
+          <select id="pyqChapter">
+            <option value="">— Select Chapter —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Year / Exam</label>
+          <input type="text" id="pyqYear" placeholder="e.g. Nov 2023, May 2024" />
+        </div>
+        <div class="form-group">
+          <label>Marks</label>
+          <input type="number" id="pyqMarks" placeholder="e.g. 10" min="1" max="100" />
+        </div>
+        <div class="form-group">
+          <label>Question</label>
+          <textarea id="pyqQuestion" rows="3" placeholder="Paste question here…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Answer / Solution</label>
+          <textarea id="pyqAnswer" rows="4" placeholder="Paste answer or key points…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Difficulty</label>
+          <div class="difficulty-pills">
+            <button class="diff-pill active" data-diff="easy">Easy</button>
+            <button class="diff-pill" data-diff="medium">Medium</button>
+            <button class="diff-pill" data-diff="hard">Hard</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ctrl-btn secondary" id="closePYQ">Cancel</button>
+        <button class="ctrl-btn primary" id="savePYQ">Save Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes Add Modal -->
+  <div id="notesModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-title">Add Note</div>
+      <div class="modal-form">
+        <div class="form-group">
+          <label>Chapter</label>
+          <select id="noteChapter">
+            <option value="">— Select Chapter —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="noteTitle" placeholder="Note title / heading…" />
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea id="noteContent" rows="6" placeholder="Type or paste your notes here…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Tag (optional)</label>
+          <input type="text" id="noteTag" placeholder="e.g. formula, concept, trick" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ctrl-btn secondary" id="closeNote">Cancel</button>
+        <button class="ctrl-btn primary" id="saveNote">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weightage Edit Modal -->
+  <div id="weightageModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-title">Edit Chapter Weightage</div>
+      <div class="modal-desc" id="weightageModalSubj"></div>
+      <div id="weightageFormRows" class="weightage-form-rows"></div>
+      <div class="modal-actions">
+        <button class="ctrl-btn secondary" id="closeWeightage">Cancel</button>
+        <button class="ctrl-btn primary" id="saveWeightage">Save Weightage</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
